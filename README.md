@@ -2,7 +2,9 @@
 
 The marketing website and quote-request funnel for a German used-tyre collection business. The site serves garages and car dealerships. I designed it in Figma and built it with Astro and Tailwind CSS. All site content is in German.
 
-> **Live site:** https://deinreifenprofi.de
+## Screenshots
+
+_Screenshots to follow._
 
 ## Highlights
 
