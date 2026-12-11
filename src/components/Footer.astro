@@ -1,0 +1,48 @@
+---
+import Logo from './Logo.astro';
+import { nav, site } from '../data/site';
+
+interface Props {
+  minimal?: boolean; // Landingpage: nur die untere Zeile
+}
+const { minimal = false } = Astro.props;
+const year = new Date().getFullYear();
+---
+<footer class="bg-ink text-white/80">
+  {!minimal && (
+    <div class="container-page grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
+      <div><Logo dark /></div>
+      <div>
+        <h2 class="mb-3 text-base text-mint">Kontakt</h2>
+        <ul class="space-y-1.5 text-sm">
+          <li><a href={site.phoneHref} class="hover:text-white">{site.phone}</a></li>
+          <li><a href={`mailto:${site.email}`} class="hover:text-white">{site.email}</a></li>
+          <li>{site.hours}</li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="mb-3 text-base text-mint">Adresse</h2>
+        <address class="text-sm not-italic leading-relaxed">
+          {site.company}<br />{site.street}<br />{site.zipCity}
+        </address>
+      </div>
+      <div>
+        <h2 class="mb-3 text-base text-mint">Navigation</h2>
+        <ul class="space-y-1.5 text-sm">
+          {nav.map((item) => <li><a href={item.href} class="hover:text-white">{item.label}</a></li>)}
+          <li><a href="/angebot/" class="hover:text-white">Angebot anfragen</a></li>
+        </ul>
+      </div>
+    </div>
+  )}
+  <div class="border-t border-white/10">
+    <div class="container-page flex flex-col gap-3 py-6 text-xs sm:flex-row sm:items-center sm:justify-between">
+      <p>© {year} {site.company} · {site.street}, {site.zipCity}</p>
+      <ul class="flex flex-wrap gap-x-6 gap-y-2">
+        <li><a href="/impressum/" class="hover:text-white">Impressum</a></li>
+        <li><a href="/datenschutz/" class="hover:text-white">Datenschutzerklärung</a></li>
+        <li><button type="button" class="hover:text-white" data-cookie-settings>Cookie-Einstellungen</button></li>
+      </ul>
+    </div>
+  </div>
+</footer>

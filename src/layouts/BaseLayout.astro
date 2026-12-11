@@ -1,0 +1,53 @@
+---
+import '@fontsource/barlow/400.css';
+import '@fontsource/barlow/500.css';
+import '@fontsource/barlow/600.css';
+import '@fontsource/barlow-condensed/700.css';
+import '../styles/global.css';
+
+import AnnouncementBar from '../components/AnnouncementBar.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import MobileActionBar from '../components/MobileActionBar.astro';
+import CookieConsent from '../components/CookieConsent.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  minimal?: boolean; // Landingpage-Variante ohne Navigation
+  noindex?: boolean;
+}
+const { title, description, minimal = false } = Astro.props;
+// Testversion (Subdomain) nie bei Google aufnehmen
+const noindex = Astro.props.noindex || process.env.STAGING === '1';
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="de_DE" />
+    <meta name="theme-color" content="#f4f1ea" />
+    <link rel="icon" href="/favicon.png" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:image" content={new URL('/brand/logo-original.png', Astro.site)} />
+  </head>
+  <body class="flex min-h-dvh flex-col pb-20 lg:pb-0">
+    {!minimal && <AnnouncementBar />}
+    <Header minimal={minimal} />
+    <main class="flex-1">
+      <slot />
+    </main>
+    <Footer minimal={minimal} />
+    <MobileActionBar />
+    <CookieConsent />
+  </body>
+</html>

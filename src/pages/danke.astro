@@ -1,0 +1,45 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import { site, whatsappLink } from '../data/site';
+---
+<BaseLayout title="Vielen Dank | Dein Reifen Profi" description="Ihre Anfrage ist bei uns eingegangen." noindex>
+  <div class="container-page max-w-2xl py-20 text-center">
+    <div data-ok>
+      <span class="mx-auto flex size-16 items-center justify-center rounded-full bg-brand text-white">
+        <Icon name="check" class="size-8" />
+      </span>
+      <h1 class="mt-6 text-5xl sm:text-6xl">Vielen Dank!</h1>
+      <p class="mt-4 text-lg text-muted" data-msg>
+        Ihre Anfrage ist bei uns eingegangen. Wir melden uns innerhalb von 24 Stunden mit einem klaren Preis.
+      </p>
+      <p class="mt-6 text-sm text-muted">Fotos der Reifen helfen uns beim Angebot – gern per WhatsApp.</p>
+    </div>
+
+    <div data-error hidden>
+      <h1 class="text-5xl sm:text-6xl">Das hat leider nicht geklappt</h1>
+      <p class="mt-4 text-lg text-muted">
+        Ihre Anfrage konnte nicht gesendet werden. Bitte rufen Sie uns an oder schreiben Sie per WhatsApp –
+        wir sind {site.hours} erreichbar.
+      </p>
+    </div>
+
+    <div class="mt-8 flex flex-wrap justify-center gap-3">
+      <a href={whatsappLink()} class="btn-dark" target="_blank" rel="noopener"><Icon name="whatsapp" class="size-4" /> WhatsApp</a>
+      <a href={site.phoneHref} class="btn-outline"><Icon name="phone" class="size-4" /> {site.phone}</a>
+      <a href="/" class="btn-outline">Zur Startseite</a>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  const params = new URLSearchParams(location.search);
+  if (params.has('fehler')) {
+    document.querySelector<HTMLElement>('[data-ok]')!.hidden = true;
+    document.querySelector<HTMLElement>('[data-error]')!.hidden = false;
+  } else if (params.get('typ') === 'rueckruf') {
+    document.querySelector('[data-msg]')!.textContent = 'Wir rufen Sie im gewünschten Zeitfenster zurück.';
+  } else if (params.get('typ') === 'nachricht') {
+    document.querySelector('[data-msg]')!.textContent = 'Ihre Nachricht ist angekommen. Wir melden uns so schnell wie möglich.';
+  }
+</script>

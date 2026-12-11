@@ -1,0 +1,107 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { nav, site, whatsappLink } from '../data/site';
+
+interface Props {
+  minimal?: boolean; // Landingpage: nur Logo, Telefon und WhatsApp
+}
+const { minimal = false } = Astro.props;
+const path = Astro.url.pathname;
+---
+<header class="sticky top-0 z-40 border-b border-line bg-cream/95 backdrop-blur">
+  <div class="container-page flex h-16 items-center justify-between gap-4 lg:h-20">
+    <Logo />
+
+    {!minimal && (
+      <nav class="hidden lg:block" aria-label="Hauptnavigation">
+        <ul class="flex items-center gap-8 text-sm">
+          {nav.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                class:list={['hover:text-brand', path === item.href && 'font-semibold']}
+              >
+                {item.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )}
+
+    <div class="flex items-center gap-2">
+      {minimal ? (
+        <a href={site.phoneHref} class="btn-outline hidden sm:inline-flex">
+          <Icon name="phone" class="size-4" /> {site.phone}
+        </a>
+      ) : (
+        <a href={whatsappLink()} class="btn-outline hidden lg:inline-flex" target="_blank" rel="noopener">
+          <Icon name="whatsapp" class="size-4" /> WhatsApp
+        </a>
+      )}
+      {minimal ? (
+        <a href={whatsappLink()} class="btn-dark hidden sm:inline-flex" target="_blank" rel="noopener">
+          <Icon name="whatsapp" class="size-4" /> WhatsApp
+        </a>
+      ) : (
+        <a href="/angebot/" class="btn-primary hidden lg:inline-flex">Angebot anfragen</a>
+      )}
+
+      <!-- Mobil: Icon-Buttons wie im Mockup -->
+      <a
+        href={site.phoneHref}
+        class:list={['btn-outline size-11 p-0', minimal ? 'sm:hidden' : 'lg:hidden']}
+        aria-label={`Anrufen: ${site.phone}`}
+      >
+        <Icon name="phone" class="size-5" />
+      </a>
+      <a
+        href={whatsappLink()}
+        class:list={['btn-primary size-11 p-0', minimal ? 'sm:hidden' : 'lg:hidden']}
+        target="_blank"
+        rel="noopener"
+        aria-label="WhatsApp schreiben"
+      >
+        <Icon name="whatsapp" class="size-5" />
+      </a>
+      {!minimal && (
+        <button
+          type="button"
+          class="btn-outline size-11 p-0 lg:hidden"
+          aria-label="Menü öffnen"
+          aria-expanded="false"
+          aria-controls="mobile-menu"
+          data-menu-toggle
+        >
+          <Icon name="menu" class="size-5" />
+        </button>
+      )}
+    </div>
+  </div>
+
+  {!minimal && (
+    <nav id="mobile-menu" class="border-t border-line bg-cream lg:hidden" aria-label="Mobile Navigation" hidden>
+      <ul class="container-page flex flex-col py-2">
+        {nav.map((item) => (
+          <li><a href={item.href} class="block py-3 font-medium" data-menu-link>{item.label}</a></li>
+        ))}
+        <li class="py-3"><a href="/angebot/" class="btn-primary w-full">Angebot anfragen</a></li>
+      </ul>
+    </nav>
+  )}
+</header>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+  const menu = document.getElementById('mobile-menu');
+  if (toggle && menu) {
+    const setOpen = (open: boolean) => {
+      menu.hidden = !open;
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.setAttribute('aria-label', open ? 'Menü schließen' : 'Menü öffnen');
+    };
+    toggle.addEventListener('click', () => setOpen(menu.hidden));
+    menu.querySelectorAll('[data-menu-link]').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+  }
+</script>

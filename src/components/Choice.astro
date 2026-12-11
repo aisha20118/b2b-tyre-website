@@ -1,0 +1,19 @@
+---
+// Gruppe von Auswahl-Kacheln (Radio-Buttons) für Formulare.
+interface Props {
+  name: string;
+  options: string[];
+  selected?: string;
+  cols?: 2 | 3;
+  required?: boolean;
+}
+const { name, options, selected, cols = 3, required = false } = Astro.props;
+---
+<div class:list={['grid gap-2', cols === 2 ? 'grid-cols-2' : 'grid-cols-2 sm:grid-cols-3']}>
+  {options.map((o) => (
+    <label class="chip cursor-pointer px-3 py-2 text-center leading-tight">
+      <input type="radio" name={name} value={o} class="sr-only" checked={o === selected} required={required} />
+      {o}
+    </label>
+  ))}
+</div>

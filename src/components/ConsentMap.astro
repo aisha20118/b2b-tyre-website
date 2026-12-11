@@ -1,0 +1,48 @@
+---
+// Google-Maps-Karte, die erst nach Einwilligung („Karte“ im Cookie-Banner) geladen wird.
+import Icon from './Icon.astro';
+import { site } from '../data/site';
+
+const query = encodeURIComponent(`${site.street}, ${site.zipCity}`);
+const src = `https://www.google.com/maps?q=${query}&output=embed`;
+---
+<div class="relative aspect-[4/3] overflow-hidden rounded-lg" data-consent-map data-src={src}>
+  <div class="placeholder absolute inset-0 flex-col gap-3" data-map-placeholder>
+    <Icon name="pin" class="size-7 text-brand" />
+    <p class="max-w-xs text-sm">
+      Mit Klick auf „Karte laden“ wird Google Maps geladen. Dabei werden Daten an Google übertragen.
+    </p>
+    <div class="flex flex-wrap justify-center gap-2">
+      <button type="button" class="btn-dark" data-map-load>Karte laden</button>
+      <a
+        href={`https://www.google.com/maps/search/?api=1&query=${query}`}
+        class="btn-outline"
+        target="_blank"
+        rel="noopener"
+      >
+        In Google Maps öffnen
+      </a>
+    </div>
+  </div>
+</div>
+
+<script>
+  const box = document.querySelector<HTMLElement>('[data-consent-map]');
+  if (box) {
+    const show = () => {
+      if (box.querySelector('iframe')) return;
+      const iframe = document.createElement('iframe');
+      iframe.src = box.dataset.src!;
+      iframe.title = 'Karte: Standort Westerburg';
+      iframe.loading = 'lazy';
+      iframe.referrerPolicy = 'no-referrer-when-downgrade';
+      iframe.className = 'absolute inset-0 size-full border-0';
+      box.querySelector('[data-map-placeholder]')?.remove();
+      box.append(iframe);
+    };
+    const w = window as any;
+    if (w.drpConsent?.maps) show();
+    document.addEventListener('drp:consent', (e) => (e as CustomEvent).detail?.maps && show());
+    box.querySelector('[data-map-load]')?.addEventListener('click', () => w.drpGrant?.('maps'));
+  }
+</script>

@@ -1,0 +1,121 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import ConsentMap from '../components/ConsentMap.astro';
+import { site, whatsappLink } from '../data/site';
+
+const items = [
+  { icon: 'phone', label: 'Telefon', value: site.phone, href: site.phoneHref },
+  { icon: 'whatsapp', label: 'WhatsApp', value: 'Nachricht schreiben', href: whatsappLink(), external: true },
+  { icon: 'mail', label: 'E-Mail', value: site.email, href: `mailto:${site.email}` },
+  { icon: 'clock', label: 'Erreichbarkeit', value: site.hours },
+  { icon: 'pin', label: 'Adresse', value: `${site.street}, ${site.zipCity}` },
+] as const;
+---
+<BaseLayout
+  title="Kontakt | Dein Reifen Profi – Altreifenentsorgung Westerburg"
+  description={`Telefon, WhatsApp oder Rückruf: ${site.phone}. ${site.street}, ${site.zipCity}. ${site.hours}.`}
+>
+  <div class="container-page py-12 sm:py-16">
+    <h1 class="text-6xl sm:text-7xl">Kontakt</h1>
+
+    <div class="mt-10 grid items-start gap-6 lg:grid-cols-2">
+      <div class="space-y-3">
+        {items.map((item) => {
+          const Tag = 'href' in item ? 'a' : 'div';
+          return (
+            <Tag
+              href={'href' in item ? item.href : undefined}
+              target={'external' in item ? '_blank' : undefined}
+              rel={'external' in item ? 'noopener' : undefined}
+              class:list={['card flex items-center gap-4 p-5', 'href' in item && 'transition-colors hover:border-ink']}
+            >
+              <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand text-white">
+                <Icon name={item.icon} class="size-4" />
+              </span>
+              <span>
+                <span class="block text-xs text-muted">{item.label}</span>
+                <span class="block text-lg font-semibold">{item.value}</span>
+              </span>
+            </Tag>
+          );
+        })}
+        <ConsentMap />
+      </div>
+
+      <div class="space-y-6">
+        <form id="rueckruf" action="/anfrage.php" method="post" class="scroll-mt-28 rounded-lg bg-brand p-7 text-white sm:p-9">
+          <input type="hidden" name="typ" value="rueckruf" />
+          <input type="hidden" name="t" value="" />
+          <div class="hidden" aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off" /></div>
+          <h2 class="text-4xl">Wir rufen Sie zurück</h2>
+          <p class="mt-2 text-sm text-white/90">Nummer eintragen und Zeitfenster wählen – wir melden uns.</p>
+          <label for="rr-tel" class="label mt-5 text-white">Ihre Telefonnummer</label>
+          <input id="rr-tel" name="telefon" type="tel" autocomplete="tel" class="field border-white" required />
+          <div class="mt-4 flex flex-wrap gap-2">
+            {['Vormittags', 'Nachmittags', 'Egal'].map((o) => (
+              <label class="slot">
+                <input type="radio" name="zeitfenster" value={o} class="sr-only" checked={o === 'Egal'} />
+                {o}
+              </label>
+            ))}
+          </div>
+          <button type="submit" class="btn-dark mt-5 w-full py-3.5 text-base">Rückruf anfordern</button>
+          <p class="mt-4 text-xs text-white/85">
+            Erreichbar {site.hours}. Ihre Angaben verwenden wir nur zur Bearbeitung Ihrer Anfrage – mehr in der <a href="/datenschutz/" class="underline underline-offset-2">Datenschutzerklärung</a>.
+          </p>
+        </form>
+
+        <form action="/anfrage.php" method="post" class="card p-7 sm:p-9">
+          <input type="hidden" name="typ" value="nachricht" />
+          <input type="hidden" name="t" value="" />
+          <div class="hidden" aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off" /></div>
+          <h2 class="text-4xl">Nachricht senden</h2>
+          <div class="mt-5 space-y-4">
+            <div>
+              <label for="msg-name" class="label">Name</label>
+              <input id="msg-name" name="name" class="field" autocomplete="name" required />
+            </div>
+            <div>
+              <label for="msg-contact" class="label">Telefon oder E-Mail</label>
+              <input id="msg-contact" name="telefon" class="field" autocomplete="email" required />
+            </div>
+            <div>
+              <label for="msg-text" class="label">Ihre Nachricht</label>
+              <textarea id="msg-text" name="nachricht" rows="5" class="field" required></textarea>
+            </div>
+            <p class="hint">Ihre Angaben verwenden wir nur zur Bearbeitung Ihrer Anfrage – mehr in der <a href="/datenschutz/" class="underline underline-offset-2">Datenschutzerklärung</a>.</p>
+            <button type="submit" class="btn-primary w-full py-3.5 text-base">
+              Nachricht senden <Icon name="arrow" class="size-4" />
+            </button>
+            <p class="hint">
+              Es geht um eine Menge? Nutzen Sie lieber das
+              <a href="/angebot/" class="underline underline-offset-2">Angebotsformular</a>.
+            </p>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  @reference "../styles/global.css";
+  .slot {
+    @apply inline-flex min-h-10 cursor-pointer items-center rounded-md border border-white px-4 text-sm font-semibold
+      text-white transition-colors hover:bg-white/10;
+  }
+  .slot:has(input:checked) { @apply bg-white text-ink; }
+  .slot:has(input:focus-visible) { @apply outline-2 outline-offset-2 outline-white; }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLFormElement>('form[action="/anfrage.php"]').forEach((form) => {
+    (form.elements.namedItem('t') as HTMLInputElement).value = String(Date.now());
+    form.addEventListener('submit', () => {
+      const btn = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+      btn.disabled = true;
+      btn.textContent = 'Wird gesendet …';
+    });
+  });
+</script>

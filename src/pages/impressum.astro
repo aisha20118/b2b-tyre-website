@@ -1,0 +1,51 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../data/site';
+
+// Fehlende Pflichtangaben werden sichtbar markiert — in src/data/site.ts eintragen.
+const missing = (v: string) => v || '[ergänzen]';
+---
+<BaseLayout title="Impressum | Dein Reifen Profi" description="Impressum der Reifenhaus Westerburg UG." noindex>
+  <article class="legal container-page max-w-3xl py-12 sm:py-16">
+    <h1 class="text-6xl">Impressum</h1>
+
+    <h2>Angaben gemäß § 5 DDG</h2>
+    <p>
+      {site.company} (haftungsbeschränkt)<br />
+      {site.street}<br />
+      {site.zipCity}
+    </p>
+    <p>Vertreten durch die Geschäftsführung: {missing(site.managingDirector)}</p>
+
+    <h2>Kontakt</h2>
+    <p>
+      Telefon: <a href={site.phoneHref}>{site.phone}</a><br />
+      E-Mail: <a href={`mailto:${site.email}`}>{site.email}</a>
+    </p>
+
+    <h2>Registereintrag</h2>
+    <p>{missing(site.register)}</p>
+
+    <h2>Umsatzsteuer-ID</h2>
+    <p>Umsatzsteuer-Identifikationsnummer gemäß § 27a Umsatzsteuergesetz: {missing(site.vatId)}</p>
+
+    <h2>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV</h2>
+    <p>
+      {missing(site.managingDirector)}<br />
+      {site.street}, {site.zipCity}
+    </p>
+
+    <h2>Verbraucherstreitbeilegung</h2>
+    <p>
+      Wir sind nicht bereit oder verpflichtet, an Streitbeilegungsverfahren vor einer
+      Verbraucherschlichtungsstelle teilzunehmen.
+    </p>
+
+    <h2>Haftung für Inhalte und Links</h2>
+    <p>
+      Die Inhalte dieser Seiten wurden mit Sorgfalt erstellt. Für die Richtigkeit, Vollständigkeit und Aktualität
+      übernehmen wir jedoch keine Gewähr. Für Inhalte externer Websites, auf die wir verlinken, sind ausschließlich
+      deren Betreiber verantwortlich.
+    </p>
+  </article>
+</BaseLayout>

@@ -1,0 +1,360 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import AmountPicker from '../components/AmountPicker.astro';
+import { site, testimonials, whatsappLink } from '../data/site';
+
+const trust = [
+  ['Angebot in 24 Stunden', 'Persönlich und mit klarem Preis.'],
+  [`Abholung im Umkreis von ${site.radiusKm} km`, 'Eigene Logistik ab Westerburg.'],
+  ['Wir pressen & exportieren selbst', 'Keine Zwischenhändler-Kette.'],
+  ['Ein Ansprechpartner', 'Telefon, WhatsApp oder E-Mail.'],
+];
+
+const steps = [
+  ['Menge nennen', 'Reifenart und ungefähre Stückzahl angeben – in einer Minute, auch per WhatsApp.'],
+  ['Angebot erhalten', 'Wir melden uns mit einem klaren Preis und einem Abholtermin, der zu Ihnen passt.'],
+  ['Wir holen ab', 'Verladung und Transport übernehmen wir. Sie bekommen eine Übernahmebestätigung.'],
+];
+
+const tyreTypes = [
+  ['PKW-Reifen', 'Mit und ohne Felgen, lose oder palettiert.'],
+  ['LKW-Reifen', 'Nutzfahrzeugreifen aus Speditionen und Werkstätten.'],
+  ['Traktor- & Silo-Reifen', 'Landwirtschaftliche Großreifen, Silo-Reifen auf Anfrage.'],
+  ['Gabelstapler-Reifen', 'Voll- und Luftreifen aus Lager und Logistik.'],
+  ['Große Mengen', '1.000+ Reifen? Wir haben den passenden Auflieger dafür.'],
+  ['Anlieferung möglich', 'Sie können kleinere Mengen auch selbst zu uns bringen.'],
+];
+
+const audiences = [
+  ['Werkstätten', 'Regelmäßig anfallende Altreifen aus Wechsel und Service.'],
+  ['Reifenhändler', 'Größere Lagerbestände und Saisonspitzen.'],
+  ['Autohäuser', 'Altreifen aus Verkauf und Aufbereitung.'],
+  ['Landwirte', 'Traktor- und Silo-Reifen aus dem Betrieb.'],
+  ['Speditionen', 'LKW-Reifen aus dem Fuhrpark.'],
+  ['Kommunen & Betriebe', 'Bauhöfe, Lager und Logistik.'],
+];
+
+const journey = [
+  ['truck', '1. Abholung', 'Bei Ihnen vor Ort, mit unserem Schubboden-Auflieger.'],
+  ['press', '2. Verpressen', 'Die Reifen werden zu transportfähigen Ballen gepresst.'],
+  ['ship', '3. Export', 'Verschiffung im Container.'],
+] as const;
+
+const documents = [
+  ['Übernahmebestätigung', 'Bestätigt, wie viele Reifen wir bei Ihnen abgeholt haben.'],
+];
+// Registrierung als Sammler/Beförderer nur zeigen, wenn die Nummer in site.ts steht
+if (site.collectorRegistration) {
+  documents.push(['Registrierung als Sammler und Beförderer', site.collectorRegistration]);
+}
+
+const faqs = [
+  [
+    'Was kostet die Entsorgung?',
+    'Der Preis hängt von Menge, Reifenart, Felgen und der Verladung ab. Nennen Sie uns die Eckdaten – Sie bekommen innerhalb von 24 Stunden einen klaren Preis. Die Anfrage ist unverbindlich.',
+  ],
+  [
+    'Ab welcher Menge holen Sie ab?',
+    `Für Werkstätten, Händler und Betriebe holen wir auch kleinere Mengen ab – je mehr Reifen, desto günstiger der Preis pro Stück. Bei Privatpersonen holen wir ab ${site.privateMinTyres} Reifen ab; kleinere Mengen können Sie bei uns in Westerburg anliefern.`,
+  ],
+  [
+    'Wie weit fahren Sie?',
+    `Wir holen im Umkreis von etwa ${site.radiusKm} km um Westerburg ab. Liegt Ihr Standort weiter weg, fragen Sie trotzdem – oft finden wir eine Lösung.`,
+  ],
+  [
+    'Nehmen Sie auch Reifen mit Felgen?',
+    'Ja. Reifen mit Felgen kosten etwas mehr als lose Reifen. Geben Sie in der Anfrage einfach an, was dabei ist.',
+  ],
+  [
+    'Muss ich beim Verladen helfen?',
+    'Nein, die Verladung übernehmen wir. Ist ein Stapler oder eine Rampe vorhanden oder helfen Sie mit, wird es günstiger.',
+  ],
+  [
+    'Kann ich die Reifen selbst bringen?',
+    `Ja. Nach kurzer Absprache können Sie die Reifen in der ${site.street} in Westerburg anliefern (${site.hours}). Anlieferung ist günstiger als Abholung.`,
+  ],
+  [
+    'Wie schnell bekomme ich ein Angebot?',
+    `In der Regel innerhalb von 24 Stunden. Wir sind ${site.hours} erreichbar.`,
+  ],
+  [
+    'Welche Unterlagen bekomme ich?',
+    'Sie erhalten eine Übernahmebestätigung mit der abgeholten Menge und eine Rechnung.',
+  ],
+  [
+    'Was passiert mit den Reifen?',
+    'Wir pressen sie zu Ballen und exportieren sie im Container.',
+  ],
+  ['Montieren Sie auch Reifen?', 'Nein. Wir sind ausschließlich Altreifenentsorger.'],
+];
+---
+<BaseLayout
+  title="Altreifenentsorgung Westerburg – Abholung bis 200 km | Dein Reifen Profi"
+  description="Wir holen Altreifen in größeren Mengen ab – PKW, LKW, Traktor, Stapler. Umkreis 200 km um Westerburg. Angebot innerhalb von 24 Stunden."
+>
+  <!-- Hero -->
+  <section class="container-page grid gap-10 pt-10 pb-12 lg:grid-cols-[1fr_440px] lg:items-center lg:gap-16 lg:pt-16">
+    <div>
+      <span class="eyebrow">Altreifenentsorgung · Westerburg</span>
+      <h1 class="mt-5 text-6xl sm:text-7xl lg:text-8xl">Altreifen weg.<br />Sauber, schnell,<br />nachweisbar.</h1>
+      <p class="mt-6 max-w-xl text-lg text-muted">
+        Wir holen Ihre Altreifen in größeren Mengen ab. Nennen Sie uns die Menge – Ihr Angebot kommt
+        innerhalb von 24 Stunden.
+      </p>
+      <div class="mt-8 hidden flex-wrap gap-3 sm:flex">
+        <a href="/angebot/" class="btn-primary">Angebot anfragen <Icon name="arrow" class="size-4" /></a>
+        <a href={whatsappLink()} class="btn-dark" target="_blank" rel="noopener">
+          <Icon name="whatsapp" class="size-4" /> Per WhatsApp fragen
+        </a>
+      </div>
+      <p class="mt-5 hidden text-sm sm:block">
+        Lieber Rückruf? <a href="/kontakt/#rueckruf" class="font-semibold underline underline-offset-2 hover:text-brand">Wir rufen Sie an</a>
+      </p>
+    </div>
+
+    <form action="/angebot/" method="get" class="card relative p-6 shadow-[6px_6px_0_var(--color-brand)] sm:p-8">
+      <h2 class="text-3xl">Wie viele Reifen haben Sie?</h2>
+      <p class="mt-1 mb-5 text-sm text-muted">Menge antippen – den Rest klären wir im nächsten Schritt.</p>
+      <AmountPicker required />
+      <button type="submit" class="btn-primary mt-5 w-full">Weiter zur Anfrage <Icon name="arrow" class="size-4" /></button>
+      <p class="hint mt-4">
+        Die Anfrage ist unverbindlich. Die Entsorgung selbst ist kostenpflichtig – den Preis nennen wir Ihnen vorab.
+      </p>
+    </form>
+  </section>
+
+  <!-- Vertrauens-Leiste -->
+  <section class="border-y border-line bg-white/50">
+    <ul class="container-page grid gap-6 py-8 sm:grid-cols-2 lg:grid-cols-4">
+      {trust.map(([title, text]) => (
+        <li class="flex gap-3">
+          <span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand text-white">
+            <Icon name="check" class="size-4" />
+          </span>
+          <span>
+            <strong class="block text-sm">{title}</strong>
+            <span class="text-sm text-muted">{text}</span>
+          </span>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <!-- So funktioniert's -->
+  <section id="so-funktionierts" class="section container-page scroll-mt-24">
+    <h2 class="section-title">So funktioniert's</h2>
+    <ol class="mt-10 grid gap-4 md:grid-cols-3">
+      {steps.map(([title, text], i) => (
+        <li class="card p-7">
+          <p class="font-display text-6xl text-brand-light [-webkit-text-stroke:1.5px_var(--color-brand-dark)]">{i + 1}</p>
+          <h3 class="mt-4 text-2xl">{title}</h3>
+          <p class="mt-2 text-muted">{text}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <!-- Was wir abholen -->
+  <section id="leistungen" class="container-page scroll-mt-24 pb-16 sm:pb-20">
+    <div class="flex flex-col justify-between gap-3 md:flex-row md:items-end">
+      <h2 class="section-title">Was wir abholen</h2>
+      <p class="max-w-sm text-muted">Wir entsorgen Reifen, wir montieren keine. Fragen Sie uns nach Sonderfällen.</p>
+    </div>
+    <ul class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {tyreTypes.map(([title, text]) => (
+        <li class="card p-6">
+          <h3 class="text-2xl">{title}</h3>
+          <p class="mt-2 text-sm text-muted">{text}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <!-- Für wen + Was wir nicht machen -->
+  <section class="container-page pb-16 sm:pb-20">
+    <h2 class="section-title">Für wen wir da sind</h2>
+    <div class="mt-10 grid gap-4 lg:grid-cols-[1fr_380px]">
+      <ul class="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
+        {audiences.map(([title, text]) => (
+          <li class="card p-5">
+            <h3 class="text-xl">{title}</h3>
+            <p class="mt-1.5 text-sm text-muted">{text}</p>
+          </li>
+        ))}
+      </ul>
+      <div class="rounded-lg bg-ink p-7 text-white">
+        <h3 class="text-3xl text-mint">Was wir nicht machen</h3>
+        <p class="mt-2 text-sm text-white/70">Damit Sie nicht umsonst anfragen:</p>
+        <ul class="mt-5 space-y-4 text-sm">
+          <li class="flex gap-3">
+            <Icon name="x" class="size-5 shrink-0 text-mint" />
+            <span><strong>Reifenmontage und Reifenwechsel</strong> – wir sind reine Altreifenentsorger.</span>
+          </li>
+          <li class="flex gap-3">
+            <Icon name="x" class="size-5 shrink-0 text-mint" />
+            <span>
+              <strong>Abholung kleiner Mengen bei Privatpersonen</strong> – bei Privat holen wir erst ab
+              {site.privateMinTyres} Reifen ab. Kleinere Mengen können Sie gern in Westerburg anliefern.
+            </span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Wo landen Ihre Reifen -->
+  <section class="section bg-ink text-white">
+    <div class="container-page">
+      <div class="grid gap-6 lg:grid-cols-2 lg:items-end">
+        <h2 class="section-title">Was mit Ihren Reifen passiert</h2>
+        <p class="text-white/70">Wir pressen die Reifen selbst und verschiffen sie im Container – ohne Zwischenhändler.</p>
+      </div>
+      <ol class="mt-10 grid gap-4 sm:grid-cols-3">
+        {journey.map(([icon, title, text]) => (
+          <li class="rounded-lg bg-ink-soft p-6 ring-1 ring-white/10">
+            <Icon name={icon} class="size-6 text-mint" />
+            <h3 class="mt-4 text-2xl">{title}</h3>
+            <p class="mt-2 text-sm text-white/65">{text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- Nachweise & Firmendaten -->
+  <section class="border-y border-line bg-white/50">
+    <div class="section container-page">
+      <div class="grid gap-4 lg:grid-cols-2 lg:items-end">
+        <h2 class="section-title">Nachweise &amp; Firmendaten</h2>
+        <p class="text-muted">Das bekommen Sie von uns schriftlich.</p>
+      </div>
+      <ul class:list={['mt-10 grid gap-6', documents.length > 2 ? 'md:grid-cols-3' : documents.length === 2 ? 'md:grid-cols-2' : 'max-w-md']}>
+        {documents.map(([title, text]) => (
+          <li class="card p-6">
+            <span class="flex size-11 items-center justify-center rounded-full bg-brand text-white">
+              <Icon name="file" class="size-5" />
+            </span>
+            <h3 class="mt-4 text-xl">{title}</h3>
+            <p class="mt-1 text-sm text-muted">{text}</p>
+          </li>
+        ))}
+      </ul>
+      <p class="mt-10 text-sm text-muted">
+        {site.company} · {site.street}, {site.zipCity}
+        {site.register && <> · {site.register}</>}
+        {site.vatId && <> · USt-IdNr. {site.vatId}</>}
+      </p>
+    </div>
+  </section>
+
+  <!-- Über uns -->
+  <section id="ueber-uns" class="section container-page scroll-mt-24">
+    <div class="max-w-3xl">
+      <h2 class="section-title">Ein Familienunternehmen aus Westerburg</h2>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a href={site.phoneHref} class="btn-primary"><Icon name="phone" class="size-4" /> Jetzt anrufen</a>
+        <a href="/kontakt/#rueckruf" class="btn-outline">Rückruf anfordern</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Kundenstimmen: live nur, wenn echte Zitate eingetragen sind -->
+  {testimonials.length > 0 && (
+    <section class="container-page pb-16 sm:pb-20">
+      <h2 class="section-title">Das sagen unsere Kunden</h2>
+      <ul class="mt-10 grid gap-4 md:grid-cols-3">
+        {testimonials.map((t) => (
+          <li class="card p-6">
+            <div class="flex gap-0.5 text-brand">{[1, 2, 3, 4, 5].map(() => <Icon name="star" class="size-4" />)}</div>
+            <blockquote class="mt-4">„{t.quote}“</blockquote>
+            <p class="mt-3 text-sm text-muted">{t.name}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  <!-- Einzugsgebiet -->
+  <section class="bg-white/50 border-y border-line">
+    <div class="section container-page grid gap-12 lg:grid-cols-2 lg:items-center">
+      <div>
+        <h2 class="section-title">Wir kommen zu Ihnen</h2>
+        <p class="mt-5 text-lg text-muted">
+          Wir holen im Umkreis von etwa {site.radiusKm} km um Westerburg ab. Liegt Ihr Standort darüber hinaus,
+          fragen Sie einfach an – oft finden wir eine Lösung.
+        </p>
+        <form action="/angebot/" method="get" class="mt-8 flex max-w-sm gap-2">
+          <label for="plz-check" class="sr-only">Postleitzahl</label>
+          <input id="plz-check" name="plz" class="field" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" placeholder="Ihre PLZ" required />
+          <button type="submit" class="btn-primary shrink-0">Standort prüfen</button>
+        </form>
+      </div>
+      <div class="relative mx-auto aspect-square w-full max-w-md" aria-hidden="true">
+        <div class="absolute inset-0 rounded-full border-2 border-dashed border-brand bg-brand/10"></div>
+        <div class="absolute inset-[22%] rounded-full border border-brand/40 bg-brand/10"></div>
+        <span class="absolute top-6 left-1/2 -translate-x-1/2 rounded-sm bg-ink px-2.5 py-1 text-xs font-semibold text-mint">
+          ca. {site.radiusKm} km
+        </span>
+        <div class="absolute top-1/2 left-1/2 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1.5">
+          <span class="flex size-10 items-center justify-center rounded-full bg-ink text-mint"><Icon name="pin" class="size-5" /></span>
+          <span class="font-display text-xl font-bold uppercase">Westerburg</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section container-page">
+    <div class="grid gap-10 lg:grid-cols-[1fr_2fr]">
+      <div>
+        <h2 class="section-title">Häufige Fragen</h2>
+        <p class="mt-4 text-muted">Ihre Frage ist nicht dabei? Rufen Sie an oder schreiben Sie uns per WhatsApp.</p>
+        <div class="mt-6 flex flex-wrap gap-3">
+          <a href={site.phoneHref} class="btn-outline"><Icon name="phone" class="size-4" /> Anrufen</a>
+          <a href={whatsappLink()} class="btn-dark" target="_blank" rel="noopener"><Icon name="whatsapp" class="size-4" /> WhatsApp</a>
+        </div>
+      </div>
+      <div class="divide-y divide-line border-y border-line">
+        {faqs.map(([q, a]) => (
+          <details class="group py-5">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold [&::-webkit-details-marker]:hidden">
+              {q}
+              <Icon name="plus" class="size-5 shrink-0 transition-transform group-open:rotate-45" />
+            </summary>
+            <p class="mt-3 text-muted">{a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Abschluss -->
+  <section class="bg-brand text-white">
+    <div class="container-page flex flex-col items-start justify-between gap-6 py-12 md:flex-row md:items-center">
+      <div>
+        <h2 class="text-4xl sm:text-5xl">Bereit? Menge nennen, fertig.</h2>
+        <p class="mt-2 text-white/85">Angebot innerhalb von 24 Stunden. Die Anfrage ist unverbindlich.</p>
+      </div>
+      <a href="/angebot/" class="btn-dark">Angebot anfragen <Icon name="arrow" class="size-4" /></a>
+    </div>
+  </section>
+</BaseLayout>
+
+<script type="application/ld+json" set:html={JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'LocalBusiness',
+  name: site.name,
+  legalName: site.company,
+  url: 'https://deinreifenprofi.de/',
+  telephone: site.phone,
+  email: site.email,
+  address: { '@type': 'PostalAddress', streetAddress: site.street, postalCode: '56457', addressLocality: 'Westerburg', addressCountry: 'DE' },
+  openingHours: 'Mo-Fr 09:00-17:00',
+  areaServed: { '@type': 'GeoCircle', geoMidpoint: { '@type': 'GeoCoordinates', latitude: 50.559, longitude: 7.972 }, geoRadius: site.radiusKm * 1000 },
+})} />
+<script type="application/ld+json" set:html={JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+})} />

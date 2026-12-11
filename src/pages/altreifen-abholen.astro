@@ -1,0 +1,118 @@
+---
+// Landingpage für Werbeanzeigen (Meta/Google): ohne Navigation, ein Ziel — die Anfrage.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import AmountPicker from '../components/AmountPicker.astro';
+import { site, testimonials, whatsappLink } from '../data/site';
+
+const benefits = [
+  `Abholung im Umkreis von ${site.radiusKm} km um Westerburg`,
+  'Klarer Preis vorab – die Anfrage ist unverbindlich',
+  'Wir pressen und exportieren selbst',
+  'Persönlicher Ansprechpartner statt Callcenter',
+];
+const steps = [
+  ['Menge nennen', 'Stückzahl und Postleitzahl genügen.'],
+  ['Angebot erhalten', 'Mit klarem Preis und Abholtermin.'],
+  ['Wir holen ab', 'Verladung, Transport und Unterlagen.'],
+];
+const quotes = testimonials.length
+  ? testimonials
+  : import.meta.env.DEV
+    ? [1, 2, 3].map(() => ({ quote: '[Zitat des Kunden ergänzen]', name: '[Name, Firma, Ort – nur mit Erlaubnis]' }))
+    : [];
+---
+<BaseLayout
+  title="Viele Altreifen? Wir holen sie ab. | Dein Reifen Profi"
+  description="Für Werkstätten, Händler und Betriebe: Menge nennen, Angebot innerhalb von 24 Stunden erhalten. Abholung im Umkreis von 200 km um Westerburg."
+  minimal
+  noindex
+>
+  <div class="container-page grid gap-10 py-10 lg:grid-cols-[1fr_420px] lg:gap-14 lg:py-16">
+    <div>
+      <span class="eyebrow">Altreifen abholen lassen</span>
+      <h1 class="mt-5 text-6xl sm:text-7xl">Viele Altreifen?<br />Wir holen sie ab.</h1>
+      <p class="mt-5 max-w-xl text-lg text-muted">
+        Für Werkstätten, Händler und Betriebe: Menge nennen, Angebot innerhalb von 24 Stunden erhalten.
+      </p>
+      <ul class="mt-6 space-y-3">
+        {benefits.map((b) => (
+          <li class="flex items-center gap-3">
+            <span class="flex size-6 shrink-0 items-center justify-center rounded-full bg-brand text-white">
+              <Icon name="check" class="size-3.5" />
+            </span>
+            {b}
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <form
+      id="lp-form"
+      action="/anfrage.php"
+      method="post"
+      class="group card self-start p-6 shadow-[6px_6px_0_var(--color-brand)] sm:p-8"
+    >
+      <input type="hidden" name="typ" value="landingpage" />
+      <input type="hidden" name="t" value="" />
+      <div class="hidden" aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off" /></div>
+      <h2 class="text-3xl">Jetzt Angebot anfragen</h2>
+      <p class="label mt-4">Wie viele Reifen ungefähr?</p>
+      <AmountPicker required />
+      <div class="mt-5">
+        <label for="lp-plz" class="label">Postleitzahl</label>
+        <input id="lp-plz" name="plz" class="field" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" autocomplete="postal-code" required />
+      </div>
+      <div class="mt-4">
+        <label for="lp-tel" class="label">Telefon oder WhatsApp</label>
+        <input id="lp-tel" name="telefon" type="tel" class="field" autocomplete="tel" required />
+      </div>
+      <button type="submit" class="btn-primary mt-5 w-full py-3.5 text-base group-invalid:bg-brand-light">
+        Angebot anfordern <Icon name="arrow" class="size-4" />
+      </button>
+      <p class="hint mt-4">
+        Die Anfrage ist unverbindlich. Die Entsorgung selbst ist kostenpflichtig – den Preis nennen wir Ihnen vorab.
+        Ihre Angaben verwenden wir nur zur Bearbeitung Ihrer Anfrage – mehr in der <a href="/datenschutz/" class="underline underline-offset-2">Datenschutzerklärung</a>.
+      </p>
+      <a href={whatsappLink()} class="btn-dark mt-4 w-full" target="_blank" rel="noopener">
+        <Icon name="whatsapp" class="size-4" /> Lieber per WhatsApp fragen
+      </a>
+    </form>
+  </div>
+
+  <section class="container-page pb-12">
+    <ol class="grid gap-4 md:grid-cols-3">
+      {steps.map(([title, text], i) => (
+        <li class="card p-7">
+          <p class="font-display text-6xl text-brand-light [-webkit-text-stroke:1.5px_var(--color-brand-dark)]">{i + 1}</p>
+          <h3 class="mt-4 text-2xl">{title}</h3>
+          <p class="mt-2 text-muted">{text}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  {quotes.length > 0 && (
+    <section class="container-page pb-16">
+      <ul class="grid gap-4 md:grid-cols-3">
+        {quotes.map((t) => (
+          <li class="card p-6">
+            <div class="flex gap-0.5 text-brand">{[1, 2, 3, 4, 5].map(() => <Icon name="star" class="size-4" />)}</div>
+            <blockquote class="mt-4">„{t.quote}“</blockquote>
+            <p class="mt-3 text-sm text-muted">{t.name}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+</BaseLayout>
+
+<script>
+  const form = document.getElementById('lp-form') as HTMLFormElement;
+  (form.elements.namedItem('t') as HTMLInputElement).value = String(Date.now());
+  form.addEventListener('submit', () => {
+    const btn = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    btn.disabled = true;
+    btn.textContent = 'Wird gesendet …';
+  });
+</script>

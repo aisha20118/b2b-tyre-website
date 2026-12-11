@@ -1,0 +1,105 @@
+---
+// Cookie-Banner (TTDSG/DSGVO): Marketing (Meta Pixel) und externe Medien (Google Maps)
+// werden erst nach Einwilligung geladen. Die Wahl liegt im localStorage des Besuchers.
+import { site } from '../data/site';
+---
+<div
+  id="cookie-banner"
+  class="fixed inset-x-0 bottom-0 z-50 p-3 sm:p-4"
+  role="dialog"
+  aria-labelledby="cookie-title"
+  hidden
+>
+  <div class="card mx-auto max-w-3xl p-5 shadow-2xl">
+    <h2 id="cookie-title" class="text-xl">Wir verwenden Cookies</h2>
+    <p class="mt-2 text-sm text-muted">
+      Notwendige Cookies sind immer aktiv. Mit Ihrer Einwilligung nutzen wir außerdem Marketing-Cookies
+      (Meta Pixel) und laden die Karte. Details in der
+      <a href="/datenschutz/" class="underline underline-offset-2">Datenschutzerklärung</a>.
+    </p>
+
+    <div id="cookie-details" class="mt-4 space-y-3 border-t border-line pt-4 text-sm" hidden>
+      <label class="flex items-start gap-3">
+        <input type="checkbox" checked disabled class="mt-0.5 size-4 accent-brand" />
+        <span><strong>Notwendig</strong> – speichert nur Ihre Auswahl.</span>
+      </label>
+      <label class="flex items-start gap-3">
+        <input type="checkbox" id="consent-maps" class="mt-0.5 size-4 accent-brand" />
+        <span><strong>Karte</strong> – lädt Google Maps auf der Kontaktseite (Google Ireland Ltd.).</span>
+      </label>
+      <label class="flex items-start gap-3">
+        <input type="checkbox" id="consent-marketing" class="mt-0.5 size-4 accent-brand" />
+        <span><strong>Marketing</strong> – Meta Pixel, misst den Erfolg unserer Werbung (Meta Platforms Ireland Ltd.).</span>
+      </label>
+    </div>
+
+    <div class="mt-4 flex flex-col gap-2 sm:flex-row sm:justify-end">
+      <button type="button" class="btn-outline" data-consent="settings">Einstellungen</button>
+      <button type="button" class="btn-outline" data-consent="necessary">Nur notwendige</button>
+      <button type="button" class="btn-primary" data-consent="all">Alle akzeptieren</button>
+    </div>
+  </div>
+</div>
+
+<script is:inline define:vars={{ pixelId: site.metaPixelId }}>
+  (function () {
+    var KEY = 'drp-consent-v1';
+    var banner = document.getElementById('cookie-banner');
+    var details = document.getElementById('cookie-details');
+    var mapsBox = document.getElementById('consent-maps');
+    var marketingBox = document.getElementById('consent-marketing');
+
+    function read() {
+      try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; }
+    }
+    function apply(c) {
+      window.drpConsent = c;
+      document.dispatchEvent(new CustomEvent('drp:consent', { detail: c }));
+      if (c && c.marketing && pixelId && !window.fbq) loadPixel();
+    }
+    function save(c) {
+      try { localStorage.setItem(KEY, JSON.stringify(c)); } catch (e) {}
+      banner.hidden = true;
+      apply(c);
+    }
+    function open(showDetails) {
+      var c = read() || {};
+      mapsBox.checked = !!c.maps;
+      marketingBox.checked = !!c.marketing;
+      details.hidden = !showDetails;
+      banner.hidden = false;
+    }
+    function loadPixel() {
+      !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+      n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+      n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+      t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+      document,'script','https://connect.facebook.net/en_US/fbevents.js');
+      fbq('init', pixelId);
+      fbq('track', 'PageView');
+      if (location.pathname.indexOf('/danke') === 0 && location.search.indexOf('fehler') === -1) fbq('track', 'Lead');
+    }
+
+    banner.addEventListener('click', function (e) {
+      var action = e.target.closest('[data-consent]');
+      if (!action) return;
+      var kind = action.getAttribute('data-consent');
+      if (kind === 'all') save({ maps: true, marketing: true });
+      else if (kind === 'necessary') save({ maps: false, marketing: false });
+      else if (details.hidden) { details.hidden = false; action.textContent = 'Auswahl speichern'; }
+      else save({ maps: mapsBox.checked, marketing: marketingBox.checked });
+    });
+    document.addEventListener('click', function (e) {
+      if (e.target.closest('[data-cookie-settings]')) open(true);
+    });
+    // Externe Inhalte (z. B. Karte) können eine Einwilligung direkt anfordern
+    window.drpGrant = function (key) {
+      var c = read() || { maps: false, marketing: false };
+      c[key] = true;
+      save(c);
+    };
+
+    var stored = read();
+    if (stored) apply(stored); else open(false);
+  })();
+</script>

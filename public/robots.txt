@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /anfrage.php
+
+Sitemap: https://deinreifenprofi.de/sitemap.xml
